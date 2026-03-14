@@ -1,0 +1,87 @@
+\chapter{系统概要与详细设计}
+
+\section{系统总体架构设计}
+系统采用前后端分离的层级架构，前端与后端通过 HTTP/JSON 通信，互不依赖具体实现技术，便于独立开发、部署与扩展。各层职责清晰，便于维护与扩展：
+
+\textbf{展现层}：微信小程序（UniApp 编译），负责用户交互与数据展示。展现层不直接访问数据库，所有数据通过调用后端接口获取；展示层负责页面路由、数据绑定、用户输入校验与错误提示。主要页面包括：首页任务列表、任务详情与编辑、应用内日历、消息中心、组织管理、个人中心与设置等。
+
+\textbf{接口层}：Spring Boot 提供的 RESTful API，负责请求路由、参数校验、鉴权。接口层接收 HTTP 请求，解析参数，调用业务层，将结果封装为统一格式返回。接口层还负责跨域配置、全局异常处理、请求日志记录等。可通过拦截器或切面统一实现鉴权、参数校验等横切逻辑。
+
+\textbf{业务层}：Service 层实现业务逻辑，如任务创建、日历同步、通知下发。业务层负责事务管理、权限校验、多表关联操作；不直接处理 HTTP 细节，便于单元测试与复用。主要业务模块包括：用户服务、任务服务、日历服务、组织服务、通知服务、权限服务等，各司其职，通过依赖注入协作。
+
+\textbf{数据层}：MyBatis 访问 MySQL，存储用户、组织、任务、日历事件、通知等数据。数据层通过 Mapper 接口与 XML 映射文件实现增删改查，支持动态 SQL 与复杂查询。Mapper 接口与实体一一对应；复杂查询（如任务多条件筛选、日历事件按日期范围查询）在 XML 中编写动态 SQL 实现。
+
+\section{功能模块详细设计}
+
+\subsection{核心任务引擎设计：任务状态机转移逻辑}
+任务状态机：待办 → 进行中 → 已完成。状态变更时需同步更新：任务表的状态字段；关联的日历事件表的状态字段，实现日历与任务双向联动。状态变更不限制方向（如可从已完成改回进行中），满足用户误操作或任务重启的场景。状态变更需在事务内完成，若日历事件更新失败则任务状态也应回滚，保证数据一致性。子任务（若有）的状态变更可汇总至父任务，如全部子任务完成则父任务可自动标记为已完成。
+
+\subsection{日历冲突检测算法设计（论文亮点）}
+基于时间区间的碰撞检测逻辑：设任务 A 的时间区间为 [startA, endA]，任务 B 为 [startB, endB]。两区间重叠的充要条件为：startA < endB 且 startB < endA，则两区间必有交集。
+
+算法步骤：
+\begin{enumerate}
+    \item 获取用户在某日期范围内的所有日历事件；
+    \item 对每个事件，将其日期与时间转换为起止时间点（若仅有日期无具体时间，可约定结束时间为开始时间加一天）；
+    \item 两两比较，满足上述条件的视为冲突；
+    \item 返回冲突对列表供前端高亮。
+\end{enumerate}
+
+时间复杂度为 O(n²)，在单日事件数量通常不超过 20 的场景下可接受；若需优化，可先按时间排序后采用扫描线算法，降低复杂度至 O(n log n)。
+
+\subsection{社交关系模型设计}
+用户与组织：通过组织成员表建立多对多关系，用户可加入多个组织，组织可有多个成员。role 字段区分管理员与普通成员；管理员可发布组织任务、管理成员、配置权限，普通成员仅可创建个人任务、接收组织任务。组织支持邀请码加入，私密组织需输入邀请码方可加入。
+
+任务与成员的归属权：任务通过 creator_id 关联创建者，通过 task_assignee 表关联被指派人。org_id 为空表示个人任务，仅创建者可见；非空表示组织任务，组织内成员可见。权限校验时，需判断用户是否为任务创建者、被指派人或组织管理员，方可进行编辑、删除等操作。
+
+\section{数据库逻辑设计}
+
+\subsection{核心表结构}
+\begin{enumerate}
+    \item \textbf{用户表 (user)}：user\_id, nickname, avatar, student\_id, openid, create\_time
+    \item \textbf{组织表 (org)}：org\_id, name, invite\_code, is\_public, creator\_id, create\_time
+    \item \textbf{组织成员表 (org\_member)}：org\_id, user\_id, role, join\_time
+    \item \textbf{任务表 (task)}：task\_id, title, content, status, priority, type, due\_date, creator\_id, org\_id, create\_time, update\_time
+    \item \textbf{任务指派表 (task\_assignee)}：task\_id, user\_id, assign\_time
+    \item \textbf{任务评论表 (task\_comment)}：comment\_id, task\_id, user\_id, content, parent\_id, create\_time
+    \item \textbf{日历事件表 (calendar\_event)}：event\_id, task\_id, user\_id, event\_date, start\_time, end\_time, status
+    \item \textbf{提醒配置表 (remind\_config)}：remind\_id, user\_id, task\_id, remind\_time, is\_enabled
+    \item \textbf{消息通知表 (notification)}：msg\_id, user\_id, type, content, related\_id, is\_read, create\_time
+\end{enumerate}
+
+\subsection{范式化分析}
+表设计满足第三范式，减少冗余。如任务表通过 org\_id、creator\_id 外键关联，避免重复存储组织名、创建者名；查询时通过关联查询获取。通知表通过关联 ID 关联任务或评论，通过 type 字段区分关联类型，避免为每种通知类型建表。
+
+索引策略：用户表对 openid 建唯一索引；任务表对 creator\_id、org\_id、due\_date、status 建索引；日历事件表对 user\_id 与 event\_date 建联合索引。
+
+\section{接口契约设计}
+
+\subsection{通用返回报文格式}
+接口响应统一采用 JSON 格式，包含 code、message、data 三个字段。code 为 0 表示成功，非 0 表示业务错误；data 字段为具体业务数据。
+
+\subsection{核心接口列表}
+\begin{itemize}
+    \item POST /api/user/login - 微信登录
+    \item GET /api/task/list - 任务列表查询
+    \item POST /api/task/create - 创建任务
+    \item PUT /api/task/update - 更新任务
+    \item DELETE /api/task/delete - 删除任务
+    \item GET /api/calendar/events - 日历事件查询
+    \item POST /api/org/create - 创建组织
+    \item POST /api/task/assign - 任务指派
+    \item POST /api/comment/add - 添加评论
+    \item GET /api/notification/list - 消息通知列表
+\end{itemize}
+
+\section{安全机制设计}
+
+\subsection{基于 JWT/Token 的身份验证}
+本系统采用自定义 Token 格式，后端解析后获取 user\_id。Token 可存储在微信小程序的 storage 中，请求时通过 Authorization 头传递。该实现简单，适合毕业设计场景；若需增强安全性，可升级为 JWT，在 Token 中携带签名与过期时间，服务端无需存储 Token 即可验证其合法性，便于分布式部署。
+
+\subsection{基于 RBAC 的权限控制模型}
+角色：普通成员、组织管理员。
+
+权限：查看任务、创建任务、编辑任务、删除任务、发布组织任务、管理成员等。权限与角色、资源关联，如"编辑任务"权限需校验用户是否为任务创建者、被指派人或组织管理员。实现：权限服务在任务创建、编辑、删除等操作前校验用户是否具备权限。校验失败时返回 403 权限不足。
+
+\section{本章小结}
+本章介绍了系统总体架构，明确了展现层、接口层、业务层、数据层的职责划分。在功能模块设计方面，阐述了任务状态机转移逻辑、日历冲突检测算法、社交关系模型。数据库设计部分给出了核心表结构、范式化分析与索引策略。接口契约采用 RESTful 风格与统一返回格式。安全机制包括基于 Token 的身份验证与基于 RBAC 的权限控制。本章为第五章的实现提供了完整的设计依据。

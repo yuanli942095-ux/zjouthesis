@@ -1,0 +1,99 @@
+% !TEX program = xelatex
+% !TeX encoding = UTF-8
+% !TeX spellcheck = en_US
+% !BIB program = bibtex
+
+\documentclass[oneside]{zjouthesis}
+
+
+% 如果不需要双面打印时插入的空白页，可以将twoside选项改成oneside
+
+% 载入封面配置包（需要先创建zjou-cover-config.sty文件）
+\usepackage{zjou-cover-config}
+
+% ======= 根据自己需要加载相应宏包 ==========
+\usepackage{mathrsfs}       % 提供mathscr: 花体
+\usepackage{amsmath}        % AMSLaTeX宏包 用来排出更加漂亮的公式
+\usepackage{amssymb}        % ams数学符号
+\usepackage{physics}        % 物理常用符号
+\usepackage{threeparttable} % 表格加脚注
+\usepackage{booktabs}       % 表格，横的粗线；\specialrule{1pt}{0pt}{0pt}
+\usepackage{longtable}      % 支持跨页的表格。
+\usepackage{blindtext}      % 产生测试用的文字，实际使用中可删除
+% =================================
+
+% =================================
+% 定义所有的图片文件在 figures 子目录下
+% 如果图片放在主目录，则可以注释下面的命令
+\graphicspath{{figures/}}
+% =================================
+
+% =================================
+% 论文封面需要的基本信息配置
+% 注意：
+%   1. '\zjousetup'配置里面不要出现空行 （很重要，不然会编译出错！）
+%   2. 后面带*的是相应的英文参数。比如author是中文名，author*是英文名
+% =================================
+% ============================
+% 论文信息设置
+% ============================
+\zjousetup{
+    titleA  = {基于社交网络的大学生任务管理系统},
+    title* = {College Student Task Management System Based on Social Network},
+    school  = {信息工程学院},
+    discipline  = {电子信息工程},
+    classes = {电信2201},
+    studentID = {202212345678},
+    author  = {张三},
+    supervisor  = {李四\ 教授},
+    date = {2026年6月15日},
+    authorSignature = {签名.png},    % 图片文件
+    supervisorSignature = {老师签名.png}, %指导老师签名 换成老师的签名照片名即可    
+    originalitydeclaredate = {2026年xx月xx日}, %原创性声明日期
+    copyrightAuthorizationdate = {2026年xx月xx日}, %版权使用授权日期
+}
+% =================================
+
+\begin{document}
+
+\maketitle
+
+\frontmatter
+% 摘要
+\IfFileExists{data/abstract.tex}{
+    \input{data/abstract}
+}{
+    \PackageError{zjouthesis}{File data/abstract.tex not found!}{Please check the file path.}
+}
+
+% 中文目录
+\tableofcontents 
+\thispagestyle{empty}
+
+% 正文部分
+\mainmatter
+
+% 包含章节
+\input{data/chap01.tex}
+\input{data/chap02.tex}
+\input{data/chap03.tex}
+\input{data/chap04.tex}
+\input{data/chap05.tex}
+\input{data/chap06.tex}
+\input{data/chap07.tex}
+%\chapter{test chapter}
+%\blinddocument % 产生测试文本
+
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{gbt7714-2005-numerical}
+\bibliography{ref}  % 参考文献BibTeX文件名称，默认为ref.bib
+
+% 附录，所发文章与参与项目
+\input{data/appendix.tex}  
+% 致谢
+\input{data/acknowledgements.tex} 
+
+\end{document}

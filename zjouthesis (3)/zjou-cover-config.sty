@@ -1,0 +1,211 @@
+% 浙江海洋大学论文模板封面布局配置文件（改进版）
+% zjou-cover-config.sty
+% 用于精确控制封面各元素的位置
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{zjou-cover-config}[2025/10/18 ZJOU Cover Layout Configuration]
+
+% ============================
+% 封面布局参数设置
+% ============================
+% Logo部分设置
+\newcommand{\zjou@logo@width}{135mm}          % Logo宽度 (可调整：135mm 或 160mm)
+\newcommand{\zjou@logo@top@space}{4.6cm}      % Logo上方间距
+\newcommand{\zjou@logo@bottom@space}{18mm}    % Logo下方间距
+\newcommand{\zjou@logo@left@space}{0mm}       % Logo左边间距
+\newcommand{\zjou@logo@right@space}{0mm}      % Logo右边间距
+\newcommand{\zjou@logotitle@middle@space}{0mm}
+\newcommand{\zjou@logotitle@left@space}{0mm}
+% 密级设置(如果有)
+\newcommand{\zjou@secret@top@space}{-1cm}     % 密级上方间距
+\newcommand{\zjou@secret@bottom@space}{1cm}   % 密级下方间距
+
+% 标题部分设置
+\newcommand{\zjou@title@max@width}{12cm}    % 题目区域最大宽度
+\newcommand{\zjou@title@label@width}{4\ccwd}  % "论文题目"标签宽度（4个中文字符宽度）
+\newcommand{\zjou@title@content@width}{65mm}   % 题目内容区域宽度
+
+% 表格部分设置
+\newcommand{\zjou@table@font@size}{\songti\zihao{3}}     % 表格字体：宋体三号
+\newcommand{\zjou@table@underline@width}{65mm}            % 下划线宽度
+\newcommand{\zjou@table@row@sep}{1.5}                    % 表格行间距倍数
+\newcommand{\zjou@table@left@indent}{-5mm}               % 表格左侧缩进
+
+
+
+% ============================
+% 题目自动换行处理命令
+% ============================
+
+\RequirePackage{calc}
+\RequirePackage{array}
+
+% 测试题目长度
+\newlength{\zjou@title@test@width}
+\newif\ifzjou@title@toolong
+
+\newcommand{\zjou@check@title@length}{
+    \settowidth{\zjou@title@test@width}{\kaishu\zihao{3}\zjou@titleA}
+    \ifdim\zjou@title@test@width>\zjou@title@content@width
+        \zjou@title@toolongtrue
+    \else
+        \zjou@title@toolongfalse
+    \fi
+}
+
+% 创建自动换行的题目显示
+\newcommand{\zjou@auto@wrap@title}{
+    \zjou@check@title@length
+    \ifzjou@title@toolong
+        % 题目太长，需要换行显示
+        \parbox[t]{\zjou@title@content@width}{
+            \centering\kaishu\zihao{3}
+            \zjou@titleA
+            \ifx\zjou@titleB\@empty\else\\[2mm]\zjou@titleB\fi
+        }
+    \else
+        % 题目不长，单行显示
+        \parbox[t]{\zjou@title@content@width}{
+            \centering\kaishu\zihao{3}
+            \zjou@titleA
+            \ifx\zjou@titleB\@empty\else\\[2mm]\zjou@titleB\fi
+        }
+    \fi
+}
+
+% ============================
+% 改进的封面表格
+% ============================
+
+\newcommand{\zjou@cover@info@table}{
+    \hspace*{\zjou@table@left@indent} 
+    \parbox{\textwidth}{
+        \centering
+        \zjou@table@font@size
+        
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{p{4\ccwd}@{\hspace{1em}}l}
+            % 论文题目行（可自动换行）
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 论文题目} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@titleA\ifx\zjou@titleB\@empty\else\\[0mm]\zjou@titleB\fi\hfill}} \\[-1mm]
+            
+            % 学院行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 学\hfill 院} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@school\hfill}} \\[-1mm]
+            
+            % 专业行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 专\hfill 业} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@discipline\hfill}} \\[-1mm]
+            
+            % 班级行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 班\hfill 级} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@classes\hfill}} \\[-1mm]
+            
+            % 学号行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 学\hfill 号} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@studentID\hfill}} \\[-1mm]
+            
+            % 学生姓名行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 学生姓名} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@author\hfill}} \\[-1mm]
+            
+            % 指导教师行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 指导教师} & 
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@supervisor\hfill}} \\[-1mm]
+            
+            % 日期行
+            \parbox[t]{4\ccwd}{\centering\zjou@cover@label@font 日\hfill 期} &
+            \underline{\parbox[t]{\zjou@title@content@width}{\centering\songti\zihao{3}\zjou@date\hfill}}
+        \end{tabular} 
+        \renewcommand{\arraystretch}{1}
+    }
+}
+
+% ============================
+% 布局选项
+% ============================
+
+% 布局选项1：标准布局
+\newcommand{\zjou@use@standard@layout}{
+    \renewcommand{\zjou@logo@width}{135mm}
+    \renewcommand{\zjou@logo@top@space}{0.1cm}
+    \renewcommand{\zjou@logo@bottom@space}{18mm}
+    \renewcommand{\zjou@table@left@indent}{0mm}
+}
+
+% 布局选项2：紧凑布局
+\newcommand{\zjou@use@compact@layout}{
+    \renewcommand{\zjou@logo@width}{160mm}
+    \renewcommand{\zjou@logo@top@space}{-1cm}
+    \renewcommand{\zjou@logo@bottom@space}{20mm}
+    \renewcommand{\zjou@table@left@indent}{-5mm}
+}
+
+% 布局选项3：自定义微调（可根据Word模板调整）
+\newcommand{\zjou@use@custom@layout}{
+    \renewcommand{\zjou@logo@width}{164mm}        % 中等Logo大小
+    \renewcommand{\zjou@logo@top@space}{-0.1cm}   % Logo稍微上移
+    \renewcommand{\zjou@logo@left@space}{-1mm}  
+    \renewcommand{\zjou@logotitle@left@space}{-10mm}  
+    \renewcommand{\zjou@logotitle@middle@space}{8mm}
+    \renewcommand{\zjou@logo@bottom@space}{24mm}  % Logo下方间距减小
+    
+    \renewcommand{\zjou@table@underline@width}{65mm}  % 下划线稍宽
+    \renewcommand{\zjou@table@left@indent}{-7mm}  % 表格轻微左移
+}
+
+% ============================
+% 微调命令
+% ============================
+
+% Logo位置调整
+\newcommand{\zjou@move@logo@up}[1]{
+    \renewcommand{\zjou@logo@top@space}{\dimexpr\zjou@logo@top@space-#1\relax}
+}
+\newcommand{\zjou@move@logo@down}[1]{
+    \renewcommand{\zjou@logo@top@space}{\dimexpr\zjou@logo@top@space+#1\relax}
+}
+
+% Logo大小调整
+\newcommand{\zjou@resize@logo}[1]{
+    \renewcommand{\zjou@logo@width}{#1}
+}
+
+% 表格位置调整
+\newcommand{\zjou@move@table@left}[1]{
+    \renewcommand{\zjou@table@left@indent}{\dimexpr\zjou@table@left@indent-#1\relax}
+}
+\newcommand{\zjou@move@table@right}[1]{
+    \renewcommand{\zjou@table@left@indent}{\dimexpr\zjou@table@left@indent+#1\relax}
+}
+
+% 题目内容宽度调整
+\newcommand{\zjou@adjust@title@width}[1]{
+    \renewcommand{\zjou@title@content@width}{#1}
+    \renewcommand{\zjou@table@underline@width}{#1}
+}
+
+% ============================
+% 默认使用标准布局
+% ============================
+%\zjou@use@standard@layout
+\zjou@use@custom@layout
+% ============================
+% 使用示例（在主文档中调用）
+% ============================
+%
+% 方法1：使用预设布局
+% \zjou@use@standard@layout  % 标准布局
+% \zjou@use@compact@layout   % 紧凑布局
+%
+% 方法2：精确微调
+% \zjou@move@logo@up{5mm}     % Logo上移5mm
+% \zjou@resize@logo{145mm}    % Logo宽度改为145mm
+% \zjou@move@table@left{2mm}  % 表格左移2mm
+% \zjou@adjust@title@width{10cm} % 调整题目区域宽度
+%
+% 方法3：直接设置参数
+% \renewcommand{\zjou@logo@width}{150mm}
+% \renewcommand{\zjou@logo@top@space}{-2cm}
+
+\endinput

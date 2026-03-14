@@ -1,0 +1,274 @@
+% 浙江海洋大学论文模板字体配置文件
+% zjou-font-config.sty
+% 用于集中管理所有字体、字号、行距等格式设置
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{zjou-font-config}[2025/10/18 ZJOU Thesis Font Configuration]
+
+% ============================
+% 基础字体设置
+% ============================
+% 正文默认：宋体小四号，1.5倍行距，首行缩进2字符
+\newcommand{\zjou@body@font}{
+    \songti\zihao{-4}
+    \linespread{1.5}
+    \setlength{\parindent}{2\ccwd}  % 首行缩进2字符
+    \setlength{\parskip}{0pt}       % 段前段后0
+    \selectfont
+}
+
+
+% ============================
+% 封面字体设置
+% ============================
+% 封面标题：黑体初号
+\newcommand{\zjou@cover@title@font}{
+    \heiti\zihao{-0}\selectfont
+}
+
+% 封面副标题：黑体一号
+\newcommand{\zjou@cover@subtitle@font}{
+    \heiti\zihao{-1}\selectfont
+}
+
+% 封面表格内容：宋体三号
+\newcommand{\zjou@cover@content@font}{
+    \songti\zihao{3}\selectfont
+}
+
+% 封面标签（论文题目、学院等）：宋体三号
+\newcommand{\zjou@cover@label@font}{
+    \songti\zihao{3}\selectfont
+}
+
+% ============================
+% 原创性声明字体设置
+% ============================
+% 声明标题：黑体一号
+\newcommand{\zjou@declaration@title@font}{
+    \heiti\zihao{-1}\selectfont
+}
+
+% 声明正文：宋体三号，2.5倍行距
+\newcommand{\zjou@declaration@body@font}{
+    \songti\zihao{3}
+    \linespread{2.5}
+    \selectfont
+}
+
+% 授权书正文：宋体三号，2.5倍行距
+\newcommand{\zjou@authorization@body@font}{
+    \songti\zihao{3}
+    \linespread{2.44}
+    \selectfont
+}
+
+% 授权书选项：宋体四号
+\newcommand{\zjou@authorization@option@font}{
+    \songti\zihao{4}
+    \linespread{1}
+    \selectfont
+}
+
+% ============================
+% 摘要字体设置
+% ============================
+% 摘要页论文标题：黑体一号
+\newcommand{\zjou@abstract@title@font}{
+    \heiti\fontseries{el}\zihao{-1}
+    \linespread{1.1}
+    \selectfont
+}
+
+% 摘要标题：宋体四号加粗
+\newcommand{\zjou@abstract@heading@font}{
+    \songti\zihao{4}\bfseries\selectfont
+}
+
+% 摘要正文：宋体小四号，1.5倍行距
+\newcommand{\zjou@abstract@body@font}{
+    \songti\zihao{-4}
+    \linespread{1.5}
+    \setlength{\baselineskip}{20bp}
+    \selectfont
+}
+
+% 关键词标签：黑体小四号加粗
+\newcommand{\zjou@keywords@label@font}{
+    \heiti\zihao{-4}\bfseries\selectfont
+}
+
+% 关键词内容：宋体小四号
+\newcommand{\zjou@keywords@content@font}{
+    \songti\zihao{-4}\selectfont
+}
+
+% ============================
+% 英文摘要字体设置
+% ============================
+% 英文摘要标题：Times New Roman一号加粗
+\newcommand{\zjou@abstract@en@title@font}{
+%\rmfamily\zihao{2}\bfseries\linespread{1.2}\selectfont
+\fontspec{Times New Roman}\zihao{2}\bfseries\linespread{1.2}\selectfont
+}
+
+% 英文ABSTRACT标题：Times New Roman四号加粗
+\newcommand{\zjou@abstract@en@heading@font}{
+    \fontspec{Times New Roman}\zihao{4}\bfseries\selectfont
+}
+
+% 英文摘要正文：Times New Roman小四号
+\newcommand{\zjou@abstract@en@body@font}{
+    \fontspec{Times New Roman}\zihao{-4}
+    \setlength{\baselineskip}{20bp}
+    \selectfont
+}
+
+% 英文关键词：Times New Roman小四号加粗
+\newcommand{\zjou@keywords@en@font}{
+    \rmfamily\zihao{-4}\bfseries\selectfont
+}
+
+% ============================
+% 目录字体设置
+% ============================
+% 目录标题：黑体二号加粗
+\newcommand{\zjou@toc@title@font}{
+    \heiti\zihao{-2}\fontseries{m}\selectfont
+}
+
+% 目录内容：宋体小四号
+\newcommand{\zjou@toc@content@font}{
+    \songti\zihao{-4}
+    \setlength{\baselineskip}{20bp}
+    \selectfont
+}
+
+% ============================
+% 章节标题字体设置
+% ============================
+% 1级标题：黑体三号加粗，左对齐
+\newcommand{\zjou@chapter@font}{
+    \fontspec{simhei.ttf}\heiti\zihao{3}\fontseries{sb}
+    \linespread{1.5}\selectfont
+}
+% 2级标题：黑体四号加粗，左对齐
+\newcommand{\zjou@section@font}{
+    \fontspec{Times New Roman}\heiti\zihao{4}\fontseries{m}
+    \linespread{1.5}\selectfont
+}
+% 3级标题：黑体小四号，左对齐
+\newcommand{\zjou@subsection@font}{
+    \fontspec{Times New Roman}\heiti\zihao{-4}
+    \setlength{\baselineskip}{1.5\baselineskip}\selectfont
+}
+
+% ============================
+% 页眉页脚字体设置
+% ============================
+% 页眉：宋体五号
+\newcommand{\zjou@header@font}{
+    \songti\zihao{-5}\selectfont
+}
+
+% 页脚页码：五号
+\newcommand{\zjou@footer@font}{
+    \zihao{5}\selectfont
+}
+
+% ============================
+% 图表字体设置
+% ============================
+% 图表标题：宋体五号，居中
+\newcommand{\zjou@caption@font}{
+    \songti\zihao{5}\selectfont
+}
+
+% ============================
+% 特殊页面字体设置
+% ============================
+% 致谢标题：黑体三号，居中
+\newcommand{\zjou@acknowledgement@title@font}{
+    \centering\heiti\zihao{3}\selectfont
+}
+
+% 致谢正文：宋体小四号
+\newcommand{\zjou@acknowledgement@body@font}{
+    \songti\zihao{-4}
+    \setlength{\baselineskip}{20bp}
+    \selectfont
+}
+
+% 参考文献标题：黑体三号，居中
+\newcommand{\zjou@reference@title@font}{
+    \centering\heiti\zihao{3}\selectfont
+}
+
+% 附录标题：黑体三号，居中
+\newcommand{\zjou@appendix@title@font}{
+    \centering\heiti\zihao{3}\selectfont
+}
+
+% ============================
+% 定理环境字体设置
+% ============================
+% 定理标题：黑体小四号
+\newcommand{\zjou@theorem@head@font}{
+    \heiti\zihao{-4}\selectfont
+}
+
+% 定理正文：宋体小四号
+\newcommand{\zjou@theorem@body@font}{
+    \songti\zihao{-4}\selectfont
+}
+
+% ============================
+% 行距设置宏
+% ============================
+% 单倍行距
+\newcommand{\zjou@singlespacing}{
+    \linespread{1}\selectfont
+}
+
+% 1.5倍行距
+\newcommand{\zjou@onehalfspacing}{
+    \linespread{1.5}\selectfont
+}
+
+% 双倍行距
+\newcommand{\zjou@doublespacing}{
+    \linespread{2}\selectfont
+}
+
+% 2.5倍行距
+\newcommand{\zjou@twohalfspacing}{
+    \linespread{2.5}\selectfont
+}
+
+% ============================
+% 页面样式设置
+% ============================
+% 无页眉页脚的空白页面样式
+\newcommand{\zjou@empty@pagestyle}{
+    \thispagestyle{empty}
+    \pagestyle{empty}
+}
+
+% 只有页码的页面样式（用于摘要、目录等）
+\newcommand{\zjou@plain@pagestyle}{
+    \thispagestyle{plain}
+    \fancyhf{}
+    \fancyfoot[C]{\zjou@footer@font ~\thepage~}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% % 带页眉的正文页面样式
+% \newcommand{\zjou@main@pagestyle}{
+%     \pagestyle{plain}
+%     \fancyhf{}
+%     \fancyhead[R]{\zjou@header@font \zjou@titleA}
+%     \fancyfoot[C]{\zjou@footer@font ~\thepage~}
+%     \renewcommand{\headrulewidth}{0pt}
+% }
+
+\endinput
